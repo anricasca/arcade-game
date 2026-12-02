@@ -97,6 +97,11 @@ export function stageShot(name, seed) {
   if (name === 'boss') {
     const ok = runAutopilot(world, rng, 60 * 300, (w) => !!w.boss);
     if (!ok || !world.boss) skipToWave(world, 5);
+    // Staging only: fresh lives + a long invulnerability window so the
+    // autopilot survives the boss fight for the shot — without this it dies
+    // in ~4 s and every seed 1–5 rendered GAME OVER instead of the fight.
+    world.lives = 3;
+    world.player.invulnT = 12;
     // Fight the boss a few seconds: bullet ring out, Vela dashing.
     // No bombs while staging: a bomb would wipe the bullet pattern the shot needs.
     const noBomb = { noBomb: true };
@@ -120,6 +125,8 @@ export function stageShot(name, seed) {
       step(world, autopilotInput(world, rng, noBomb));
       guard++;
     }
+    // Clear the staging invulnerability so the ship paints fully opaque.
+    world.player.invulnT = 0;
     return world;
   }
 
